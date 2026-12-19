@@ -1,6 +1,6 @@
 {
   "appId": "com.peacewise.app",
-  "appName": "Peacewise",
+  "appName": "Viewisely",
   "webDir": "www",
   "ios": {
     "contentInset": "never",

@@ -1,4 +1,4 @@
-# Peacewise: getting to TestFlight with a cloud build (no Xcode needed)
+# Viewisely: getting to TestFlight with a cloud build (no Xcode needed)
 
 Your Mac can't run the Xcode that Apple now requires, so a GitHub cloud Mac builds the app
 and uploads it to TestFlight for you. You do the one-time setup below, then press one button.
@@ -10,14 +10,14 @@ Never paste your key, password or codes into a chat. They only go into Apple's a
 1. **Register the bundle ID**
    1. Go to developer.apple.com/account and choose **Certificates, Identifiers & Profiles › Identifiers**.
    2. Press **+**, choose **App IDs**, then **App**, then **Continue**.
-   3. Description: `Peacewise`. Bundle ID: **Explicit**, `com.peacewise.app`.
+   3. Description: `Viewisely`. Bundle ID: **Explicit**, `com.peacewise.app`.
    4. Press **Continue**, then **Register**.
    - If the bundle ID is taken, use `com.mofuhealth.peacewise` and tell Claude, so the project can be changed to match.
 2. **Create the app**
    1. Go to appstoreconnect.apple.com › **Apps** and press **+ › New App**.
    2. Fill in the form:
       - **Platform:** iOS
-      - **Name:** Peacewise (if the name is taken, try Peacewise: Wishes & Wills)
+      - **Name:** Viewisely (if the name is taken, try Viewisely: Wishes & Wills)
       - **Language:** English (U.S.)
       - **Bundle ID:** the one from step 1
       - **SKU:** `peacewise-ios`

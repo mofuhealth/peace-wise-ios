@@ -1,4 +1,4 @@
-# Builds Peacewise on a GitHub cloud Mac with the latest Xcode and uploads it to TestFlight.
+# Builds Viewisely on a GitHub cloud Mac with the latest Xcode and uploads it to TestFlight.
 # Run it from the repo's Actions tab: "Build and upload to TestFlight" › Run workflow.
 name: Build and upload to TestFlight
 

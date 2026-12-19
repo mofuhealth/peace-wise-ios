@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Peacewise</title>
+<title>Viewisely</title>
 <style>@font-face{font-family:Inter;font-weight:300;font-display:block;src:url(fonts/inter-300.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:400;font-display:block;src:url(fonts/inter-400.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:500;font-display:block;src:url(fonts/inter-500.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:600;font-display:block;src:url(fonts/inter-600.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F0E8,#2B201B);--card:light-dark(#FFFCF7,#3A2C25);--ink:light-dark(#3B2A22,#F6F0E8);--mute:light-dark(#6B5A50,#D6C8BC);--line:light-dark(#E4D8CA,#54423A);--acc:light-dark(#A0461F,#E8956A);--rose:light-dark(#B5532A,#D9733F);--btn:light-dark(#A0461F,#E08A5E);--btn-ink:light-dark(#F6F0E8,#2B201B);--b:light-dark(#F5E2D6,#5A3626);--bi:light-dark(#7E3415,#F7D6C2);--s:light-dark(#EFE3CC,#4E4130);--si:light-dark(#6A4E1E,#EEDCB6);--n:light-dark(#EDE5DA,#463830);--ni:light-dark(#54453C,#E0D4C9)}
@@ -29,7 +29,7 @@ button,input,textarea{font:inherit;color:inherit}
 main{max-width:560px;margin:auto;padding:24px 16px 120px}
 </style>
 <header class="top"><div>
-<button class="mark" data-a="home" aria-label="Peacewise home"><svg viewBox="0 0 100 118" aria-hidden="true"><g><path d="M5.5 4.5 L34.5 3.0 L65.5 42.0 L85.0 32.0 L95.5 46.0 L85.5 41.5 L80.5 57.0 L53.8 82.5 L60.5 115.0 L41.5 103.5 L32.0 70.5 L34.5 56.2 Z" fill="currentColor"/></g></svg>peacewise</button>
+<button class="mark" data-a="home" aria-label="Viewisely home"><svg viewBox="0 0 100 118" aria-hidden="true"><g><path d="M5.5 4.5 L34.5 3.0 L65.5 42.0 L85.0 32.0 L95.5 46.0 L85.5 41.5 L80.5 57.0 L53.8 82.5 L60.5 115.0 L41.5 103.5 L32.0 70.5 L34.5 56.2 Z" fill="currentColor"/></g></svg>viewisely</button>
 <span id="saved" aria-live="polite">Saved</span>
 <button class="link" id="exitBtn" data-a="home" hidden>Save &amp; exit</button>
 </div></header>
@@ -351,7 +351,7 @@ function vWelcome(){
     <rect width="400" height="220" fill="var(--b)"/>
     <g transform="translate(129 22) scale(1.5)"><g><path d="M34.5 3.0 L65.5 42.0 L85.0 32.0 L95.5 46.0 L85.5 41.5 L80.5 57.0 L53.8 82.5 L60.5 115.0 L41.5 103.5 L32.0 70.5 L34.5 56.2 L5.5 4.5 L34.5 3.0 L34.5 56.2 L80.5 57.0 L57.0 70.5 L34.5 56.2" fill="none" stroke="var(--rose)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></g>
   </svg>
-  <p class="small" style="margin:0 0 -8px;letter-spacing:.12em;font-weight:500;color:var(--acc)">peacewise · wishes &amp; wills</p>
+  <p class="small" style="margin:0 0 -8px;letter-spacing:.12em;font-weight:500;color:var(--acc)">viewisely · wishes &amp; wills</p>
   <h1>${e ? esc(e[0]) : "Write down what you want."}</h1>
   <p>Not a will yet — your wishes, in one place. Private, calm, and yours to change any time.</p>
   <button class="btn wide" data-a="start" data-id="${e ? e[1] : "for"}">Begin</button>
@@ -392,7 +392,7 @@ function vHome(){
   </div>
   ${S.wipe ? `<div class="card"><p><b>Delete everything?</b> All your wishes on this device will be gone for good.</p><div class="chips" style="margin-top:12px"><button class="btn" data-a="wipeyes">Delete everything</button><button class="btn ghost" data-a="wipeno">Keep my wishes</button></div></div>`
     : `<button class="link danger" data-a="wipe">Delete everything</button>`}
-  <p class="small" style="margin-top:28px;letter-spacing:.12em">peacewise · wishes &amp; wills</p>
+  <p class="small" style="margin-top:28px;letter-spacing:.12em">viewisely · wishes &amp; wills</p>
   </section>`;
 }
 
@@ -422,7 +422,7 @@ function vReview(){
 function noteText(){
   const sh = S.share, me = t(get("people.me")) || "Me";
   const read = sh.level === "Let them read my wishes";
-  return `Hi ${t(sh.name) || "there"},\n\nI’ve written down my wishes: what I’d want if something ever happened to me. You’re the one person I’ve chosen to know about them.\n\n${read ? "I’d like you to know what they say. Ask me any time and I’ll show you." : "You don’t need to do anything now. I’ve written them down in Peacewise, and if you ever need them, I’ll make sure you can see them."}${t(sh.msg) ? `\n\n${t(sh.msg)}` : ""}\n\n${me}`;
+  return `Hi ${t(sh.name) || "there"},\n\nI’ve written down my wishes: what I’d want if something ever happened to me. You’re the one person I’ve chosen to know about them.\n\n${read ? "I’d like you to know what they say. Ask me any time and I’ll show you." : "You don’t need to do anything now. I’ve written them down in Viewisely, and if you ever need them, I’ll make sure you can see them."}${t(sh.msg) ? `\n\n${t(sh.msg)}` : ""}\n\n${me}`;
 }
 
 async function sendNote(btn){
