@@ -149,15 +149,16 @@ const STEPS = [
       {t:"list", p:"people.kids", l:"Your kids", add:"Add a child", f:[{k:"name",ph:"Name"},{k:"age",ph:"Age"}]},
       {t:"list", p:"people.trusted", l:"People you trust", add:"Add someone", f:[{k:"name",ph:"Name"},{k:"rel",ph:"Who they are to you"}]}]},
   {id:"kids", nav:"Kids", q:"Who would raise your kids?",
-   h:"If you couldn’t be there, who would you want? A first choice and a backup. No kids? Skip this one.",
+   h:"If you couldn’t be there, who would you want? A first choice and a backup.",
    w:"For parents, this is the most important thing a will does. Without one, a court decides, often without knowing what you would have wanted.",
    st:["bind"],
-   f:[{t:"text", p:"kids.guardian", l:"First choice", ph:"Name", ppl:1},
-      {t:"text", p:"kids.backup", l:"Backup", ph:"Name", ppl:1},
-      {t:"choice", p:"kids.money", l:"Should money for them be set aside, with someone managing it until they’re older?",
+   f:[{t:"choice", p:"kids.has", l:"Do you have kids?", o:["Yes","No kids"]},
+      {t:"text", p:"kids.guardian", l:"First choice", ph:"Name", ppl:1, show:()=>!(get("kids.has")==="No kids")},
+      {t:"text", p:"kids.backup", l:"Backup", ph:"Name", ppl:1, show:()=>!(get("kids.has")==="No kids")},
+      {t:"choice", p:"kids.money", l:"Should money for them be set aside, with someone managing it until they’re older?", show:()=>!(get("kids.has")==="No kids"),
        o:["Yes, someone manages it for them","No, they get it straight away","Not sure yet"]},
-      {t:"text", p:"kids.manager", l:"Who manages it?", ph:"Name", ppl:1, show:()=>get("kids.money")==="Yes, someone manages it for them"},
-      {t:"text", p:"kids.age", l:"Until what age?", ph:"e.g. 25", show:()=>get("kids.money")==="Yes, someone manages it for them"}]},
+      {t:"text", p:"kids.manager", l:"Who manages it?", ph:"Name", ppl:1, show:()=>!(get("kids.has")==="No kids") && get("kids.money")==="Yes, someone manages it for them"},
+      {t:"text", p:"kids.age", l:"Until what age?", ph:"e.g. 25", show:()=>!(get("kids.has")==="No kids") && get("kids.money")==="Yes, someone manages it for them"}]},
   {id:"charge", nav:"Person in charge", q:"Who should be in charge?",
    h:"Someone organised and fair, who’d wrap things up: pay the last bills and hand things out the way you asked.",
    w:"It’s a job, not a reward. Pick someone calm under pressure who lives somewhere practical. They can also be someone who receives things from you.",
@@ -299,6 +300,7 @@ const SUM = {
     return o;
   },
   kids: () => {
+    if(get("kids.has")==="No kids") return ["No kids, so there’s nothing to decide here."];
     const o = [], g = t(get("kids.guardian")), b = t(get("kids.backup")), m = get("kids.money");
     if(g) o.push(`If you can’t raise your kids, ${g} will.`);
     if(b) o.push(`If ${g || "your first choice"} can’t, ${b} will.`);
@@ -397,7 +399,7 @@ function vHome(){
   return `<section class="home">
   <h1>${me ? `Your wishes, ${esc(me)}` : "Your wishes"}</h1>
   <p class="small" style="font-size:16px">Come back any time. Everything saves as you go.</p>
-  <div class="list">${STEPS.map((s,i) => `<button class="item" data-a="step" data-i="${i}"><b>${esc(s.nav)}</b>${done(s.id) ? '<i class="ok">Added</i>' : "<i>Not yet</i>"}</button>`).join("")}</div>
+  <div class="list">${STEPS.map((s,i) => `<button class="item" data-a="step" data-i="${i}"><b>${esc(s.nav)}</b>${s.id === "kids" && get("kids.has")==="No kids" ? '<i class="ok">No kids</i>' : done(s.id) ? '<i class="ok">Added</i>' : "<i>Not yet</i>"}</button>`).join("")}</div>
   <div class="stack-btns">
     ${next >= 0 ? `<button class="btn" data-a="step" data-i="${next}">Pick up where you left off</button>` : ""}
     <button class="btn ghost" data-a="go" data-v="will">See what your will could look like</button>
@@ -427,7 +429,7 @@ function vWill(){
   w += H("This is my will") + `<p>I, ${nm(me, "your full name", "people")}, of ${blank("your address", "people")}, make this my will. I cancel any earlier wills and codicils I have made.</p>`;
   w += H("My family") + `<p>${partner ? `My partner is <b>${esc(partner)}</b>. ` : ""}${kids.length ? `My ${kids.length === 1 ? "child is" : "children are"} ${andList(kids.map(k => `<b>${esc(t(k.name))}</b>`))}.` : (partner ? "" : "I have no children named in this will.")}</p>`;
   w += H("Person in charge (executor)") + `<p>I appoint ${nm(get("charge.first"), "your first choice", "charge")} as the executor of my will. If they can’t or won’t act, I appoint ${nm(get("charge.backup"), "your backup", "charge")}.</p>`;
-  if(kids.length || t(get("kids.guardian"))){
+  if(!(get("kids.has")==="No kids") && (kids.length || t(get("kids.guardian")))){
     w += H("Guardian for my children") + `<p>If my children are under 18 when I die and no parent is able to care for them, I appoint ${nm(get("kids.guardian"), "your first choice", "kids")} as their guardian. If they can’t, I appoint ${nm(get("kids.backup"), "your backup", "kids")}.</p>`;
     if(money === "Yes, someone manages it for them") w += `<p>Anything a child of mine receives under this will is to be held for them by ${nm(get("kids.manager"), "who manages it", "kids")} until they turn ${nm(get("kids.age"), "an age", "kids")}, and used for their care, education and wellbeing until then.</p>`;
   }
@@ -462,7 +464,7 @@ function vWill(){
 
 function counts(){
   const c = {bind:0, g:0, s:0};
-  STEPS.forEach(s => { if(!done(s.id) || !s.st) return; s.st.forEach(k => { const cls = ST[k][1]; if(k === "bind") c.bind++; else if(cls === "s") c.s++; else c.g++ }) });
+  STEPS.forEach(s => { if(!done(s.id) || !s.st || (s.id === "kids" && get("kids.has")==="No kids")) return; s.st.forEach(k => { const cls = ST[k][1]; if(k === "bind") c.bind++; else if(cls === "s") c.s++; else c.g++ }) });
   return c;
 }
 
@@ -473,7 +475,7 @@ function vReview(){
   <h1>Your wishes, in plain words</h1>
   <div class="banner">Some of these are legally binding only if they’re in a signed will or a medical document. We show you which is which.</div>
   <div class="legend">${rows.map(([l,n]) => `<div><span style="flex:0 0 52%">${l}</span><span class="bar" style="width:${n/max*40}%"></span><b>${n}</b></div>`).join("")}</div>
-  ${STEPS.map((s,i) => { const o = SUM[s.id](); return `<div class="card"><h3>${esc(s.nav)}<button class="link" data-a="step" data-i="${i}">${o.length ? "Edit" : "Add"}</button></h3>${pills(o.length ? s.st : null)}${o.length ? o.map(x => `<p>${esc(x)}</p>`).join("") : '<p class="empty">Not added yet.</p>'}</div>` }).join("")}
+  ${STEPS.map((s,i) => { const o = SUM[s.id](); return `<div class="card"><h3>${esc(s.nav)}<button class="link" data-a="step" data-i="${i}">${o.length ? "Edit" : "Add"}</button></h3>${pills(o.length && !(s.id === "kids" && get("kids.has")==="No kids") ? s.st : null)}${o.length ? o.map(x => `<p>${esc(x)}</p>`).join("") : '<p class="empty">Not added yet.</p>'}</div>` }).join("")}
   <div class="stack-btns" style="margin-top:20px">
     <button class="btn" data-a="go" data-v="share">Share with one person</button>
     <button class="btn ghost" data-a="go" data-v="will">See what your will could look like</button>
