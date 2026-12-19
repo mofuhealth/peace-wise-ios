@@ -422,21 +422,32 @@ function vReview(){
 function noteText(){
   const sh = S.share, me = t(get("people.me")) || "Me";
   const read = sh.level === "Let them read my wishes";
-  return `Hi ${t(sh.name) || "there"},\n\nI’ve written down my wishes: what I’d want if something ever happened to me. You’re the one person I’ve chosen to know about them.\n\n${read ? "You can read them in Peacewise whenever you like." : "You don’t need to do anything now. If you ever need them, they’re kept safely in Peacewise."}${t(sh.msg) ? `\n\n${t(sh.msg)}` : ""}\n\n${me}`;
+  return `Hi ${t(sh.name) || "there"},\n\nI’ve written down my wishes: what I’d want if something ever happened to me. You’re the one person I’ve chosen to know about them.\n\n${read ? "I’d like you to know what they say. Ask me any time and I’ll show you." : "You don’t need to do anything now. I’ve written them down in Peacewise, and if you ever need them, I’ll make sure you can see them."}${t(sh.msg) ? `\n\n${t(sh.msg)}` : ""}\n\n${me}`;
+}
+
+async function sendNote(btn){
+  const text = noteText(), title = "My wishes";
+  const Share = window.Capacitor?.Plugins?.Share;
+  try{
+    if(Share){ await Share.share({ title, text, dialogTitle: "Send your note" }); return }
+    if(navigator.share){ await navigator.share({ title, text }); return }
+  }catch(e){ if(e && /cancel|abort/i.test(String(e.message||e.name||e))) return }
+  location.href = "mailto:?subject=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(text);
 }
 
 function vShare(){
   const sh = S.share;
   if(sh.made) return `<section class="home">
   <h1>Your note to ${esc(t(sh.name) || "them")}</h1>
-  <p class="small" style="font-size:16px">${sh.level === "Let them read my wishes" ? "They’ll be able to read your wishes." : "They’ll know your wishes exist, but won’t see the details unless you choose."}</p>
+  <p class="small" style="font-size:16px">${sh.level === "Let them read my wishes" ? "The note says you’re happy for them to know what your wishes say." : "The note tells them your wishes exist. It doesn’t share the details."}</p>
   <div class="card" style="margin-top:18px"><p class="note" id="noteOut">${esc(noteText())}</p></div>
   <div class="stack-btns">
-    <button class="btn" data-a="copynote" id="copyNote">Copy note</button>
+    <button class="btn" data-a="sendnote" id="sendNote">Send note</button>
+    <button class="btn ghost" data-a="copynote" id="copyNote">Copy note</button>
     <button class="btn ghost" data-a="unshare">Change or stop sharing</button>
     <button class="btn ghost" data-a="home">Done</button>
   </div>
-  <p class="small">Nothing is sent from the app yet. Copy the note and send it yourself. Soon it will carry a private link that expires and that you can take back any time.</p>
+  <p class="small">Send opens Messages, Mail or WhatsApp with the note ready. Soon it will carry a private link that expires and that you can take back any time.</p>
   </section>`;
   const f = [{t:"text", p:"_s.name", l:"Who’s your one person?", ph:"Name", ppl:1}];
   return `<section class="q">
@@ -522,6 +533,7 @@ document.addEventListener("click", e => {
   if(a === "makenote"){ if(!t(S.share.name)){ $("share-name").focus(); return } S.share.level ||= "Just that my wishes exist"; S.share.made = 1; return go("share") }
   if(a === "unshare"){ S.share = {name:S.share.name, level:S.share.level, msg:S.share.msg}; return go("share") }
   if(a === "copynote") return copy(noteText(), b);
+  if(a === "sendnote") return sendNote(b);
   if(a === "copyall") return copy(allText() || "No wishes yet.", b);
   if(a === "preorder"){
     if(!/^\S+@\S+\.\S+$/.test(t(S.official.email))){ $("offErr").hidden = false; $("off-email").focus(); return }
