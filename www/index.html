@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Viewisely</title>
 <style>@font-face{font-family:Inter;font-weight:300;font-display:block;src:url(fonts/inter-300.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:400;font-display:block;src:url(fonts/inter-400.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:500;font-display:block;src:url(fonts/inter-500.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:600;font-display:block;src:url(fonts/inter-600.woff2) format("woff2")}</style>
@@ -10,7 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#F6F0E8,#2B201B);--card:light-dark(#FFFCF7,#3A2C25);--ink:light-dark(#3B2A22,#F6F0E8);--mute:light-dark(#6B5A50,#D6C8BC);--line:light-dark(#E4D8CA,#54423A);--acc:light-dark(#A0461F,#E8956A);--rose:light-dark(#B5532A,#D9733F);--btn:light-dark(#A0461F,#E08A5E);--btn-ink:light-dark(#F6F0E8,#2B201B);--b:light-dark(#F5E2D6,#5A3626);--bi:light-dark(#7E3415,#F7D6C2);--s:light-dark(#EFE3CC,#4E4130);--si:light-dark(#6A4E1E,#EEDCB6);--n:light-dark(#EDE5DA,#463830);--ni:light-dark(#54453C,#E0D4C9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg);-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden;touch-action:pan-y;width:100%;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:500;letter-spacing:-.015em;line-height:1.12;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -110,7 +110,8 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.75}
 {
 const KEY = "peacewise.v1";
 const PRICE = "$99";
-const IN_APP = !!window.Capacitor?.isNativePlatform?.(); // iOS app: no prices or purchase buttons; the will is bought on the website only // founding pre-order price being tested (brief range $79–$149)
+const IN_APP = !!window.Capacitor?.isNativePlatform?.();
+if (IN_APP) ["gesturestart","gesturechange"].forEach(e => document.addEventListener(e, ev => ev.preventDefault(), {passive:false})); // iOS app: no prices or purchase buttons; the will is bought on the website only // founding pre-order price being tested (brief range $79–$149)
 
 const ST = {
   bind:  ["Becomes binding in your will", "b"],
