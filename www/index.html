@@ -27,11 +27,24 @@ button,input,textarea{font:inherit;color:inherit}
 #saved.on{opacity:1}
 .link{background:none;border:0;color:var(--acc);font-weight:600;min-height:44px;padding:0 6px;cursor:pointer}
 main{max-width:560px;margin:auto;padding:24px 16px 120px}
+.will{position:relative;overflow:hidden;background:#FFFDF9;border:1px solid var(--line);border-radius:6px;padding:30px 22px 26px;margin-top:18px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(59,42,34,.35);font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6;color:#2A1E18}
+.will::before{content:"PREVIEW";position:absolute;inset:0;display:grid;place-items:center;font:600 72px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;color:var(--rose);opacity:.06;transform:rotate(-28deg);pointer-events:none}
+.will h2{font-size:21px;text-align:center;letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px;font-weight:600}
+.will .of{text-align:center;margin:0 0 22px;font-style:italic}
+.will h4{font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:22px 0 6px}
+.will p{margin:0 0 10px}
+.will ol{margin:0 0 10px;padding-inline-start:22px}
+.blank{display:inline;white-space:normal;text-align:start;-webkit-box-decoration-break:clone;box-decoration-break:clone;font:inherit;font-style:italic;color:var(--acc);background:rgba(181,83,42,.08);border:0;border-bottom:1.5px dashed var(--acc);border-radius:3px;padding:0 4px;cursor:pointer}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin-top:26px}
+.sig div{border-top:1px solid #2A1E18;padding-top:4px;font-family:Inter,system-ui,sans-serif;font-size:12px;color:var(--mute)}
+.sig .full{grid-column:1/-1}
+.aside{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.aside h3{margin:0 0 6px;font-size:16px}
 </style>
 <header class="top"><div>
 <button class="mark" data-a="home" aria-label="Viewisely home"><svg viewBox="0 0 100 118" aria-hidden="true"><g><path d="M5.5 4.5 L34.5 3.0 L65.5 42.0 L85.0 32.0 L95.5 46.0 L85.5 41.5 L80.5 57.0 L53.8 82.5 L60.5 115.0 L41.5 103.5 L32.0 70.5 L34.5 56.2 Z" fill="currentColor"/></g></svg>viewisely</button>
 <span id="saved" aria-live="polite">Saved</span>
-<button class="link" id="exitBtn" data-a="home" hidden>Save &amp; exit</button>
+<button class="link" id="exitBtn" data-a="home" hidden style="margin-inline-start:auto">‹ Menu</button>
 </div></header>
 
 <style>
@@ -387,6 +400,7 @@ function vHome(){
   <div class="list">${STEPS.map((s,i) => `<button class="item" data-a="step" data-i="${i}"><b>${esc(s.nav)}</b>${done(s.id) ? '<i class="ok">Added</i>' : "<i>Not yet</i>"}</button>`).join("")}</div>
   <div class="stack-btns">
     ${next >= 0 ? `<button class="btn" data-a="step" data-i="${next}">Pick up where you left off</button>` : ""}
+    <button class="btn ghost" data-a="go" data-v="will">See what your will could look like</button>
     <button class="btn ghost" data-a="go" data-v="review">Read it in plain words</button>
     <button class="btn ghost" data-a="go" data-v="share">Share with one person</button>
     <button class="btn ghost" data-a="go" data-v="official">Make it official</button>
@@ -394,6 +408,55 @@ function vHome(){
   ${S.wipe ? `<div class="card"><p><b>Delete everything?</b> All your wishes on this device will be gone for good.</p><div class="chips" style="margin-top:12px"><button class="btn" data-a="wipeyes">Delete everything</button><button class="btn ghost" data-a="wipeno">Keep my wishes</button></div></div>`
     : `<button class="link danger" data-a="wipe">Delete everything</button>`}
   <p class="small" style="margin-top:28px;letter-spacing:.12em">viewisely · wishes &amp; wills</p>
+  </section>`;
+}
+
+const SI = id => STEPS.findIndex(s => s.id === id);
+const blank = (txt, id) => `<button class="blank" data-a="step" data-i="${SI(id)}">${esc(txt)}</button>`;
+const nm = (v, txt, id) => t(v) ? `<b>${esc(t(v))}</b>` : blank(txt, id);
+const andList = a => a.length < 2 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
+function vWill(){
+  const me = t(get("people.me")), kids = (get("people.kids")||[]).filter(k => t(k.name));
+  const partner = t(get("people.partner"));
+  const rows = (get("gets.rows")||[]).filter(r => t(r.who));
+  const items = (get("items")||[]).filter(i => t(i.item));
+  const pets = (get("pets.list")||[]).filter(x => t(x.name));
+  const gone = get("gets.gone"), money = get("kids.money");
+  let n = 0; const H = x => `<h4>${++n}. ${x}</h4>`;
+  let w = `<h2>Last will and testament</h2><p class="of">of ${nm(me, "your full name", "people")}</p>`;
+  w += H("This is my will") + `<p>I, ${nm(me, "your full name", "people")}, of ${blank("your address", "people")}, make this my will. I cancel any earlier wills and codicils I have made.</p>`;
+  w += H("My family") + `<p>${partner ? `My partner is <b>${esc(partner)}</b>. ` : ""}${kids.length ? `My ${kids.length === 1 ? "child is" : "children are"} ${andList(kids.map(k => `<b>${esc(t(k.name))}</b>`))}.` : (partner ? "" : "I have no children named in this will.")}</p>`;
+  w += H("Person in charge (executor)") + `<p>I appoint ${nm(get("charge.first"), "your first choice", "charge")} as the executor of my will. If they can’t or won’t act, I appoint ${nm(get("charge.backup"), "your backup", "charge")}.</p>`;
+  if(kids.length || t(get("kids.guardian"))){
+    w += H("Guardian for my children") + `<p>If my children are under 18 when I die and no parent is able to care for them, I appoint ${nm(get("kids.guardian"), "your first choice", "kids")} as their guardian. If they can’t, I appoint ${nm(get("kids.backup"), "your backup", "kids")}.</p>`;
+    if(money === "Yes, someone manages it for them") w += `<p>Anything a child of mine receives under this will is to be held for them by ${nm(get("kids.manager"), "who manages it", "kids")} until they turn ${nm(get("kids.age"), "an age", "kids")}, and used for their care, education and wellbeing until then.</p>`;
+  }
+  if(items.length){
+    w += H("Special gifts") + `<ol>${items.map(i => `<li>I give my ${esc(t(i.item))} to ${nm(i.who, "who gets it", "items")}.</li>`).join("")}</ol>`;
+  }
+  if(t(get("gets.gifts"))) w += H("Gift to a cause") + `<p>I give ${esc(t(get("gets.gifts")))}.</p>`;
+  if(pets.length){
+    w += H("My pets") + `<ol>${pets.map(x => `<li>I give my pet <b>${esc(t(x.name))}</b> to ${nm(x.carer, "who takes them", "pets")}${t(x.backup) ? `, or if they can’t, to <b>${esc(t(x.backup))}</b>` : ""}.</li>`).join("")}</ol>`;
+    if(get("pets.money") === "Yes") w += `<p>I give ${nm(get("pets.amount"), "an amount", "pets")} to whoever takes my pets, to help with their care.</p>`;
+  }
+  w += H("Everything else") + `<p>After my debts, funeral costs and the costs of carrying out this will are paid, I give everything else I own (my “residuary estate”) `;
+  w += rows.length ? `to ${andList(rows.map(r => `<b>${esc(t(r.who))}</b>${t(r.share) ? ` (${esc(t(r.share))})` : ""}`))}${t(get("gets.rest")) ? `, and anything not covered by those shares to <b>${esc(t(get("gets.rest")))}</b>` : ""}.</p>`
+                    : `to ${nm(get("gets.rest"), "who gets everything else", "gets")}.</p>`;
+  w += `<p>If anyone named here dies before me, ${gone === "Goes to their children" ? "their share goes to their children, equally" : gone === "Is split among the others on my list" ? "their share is split among the others named, in the same proportions" : blank("what happens to their share", "gets")}.</p>`;
+  if(t(get("online.who"))) w += H("Online accounts") + `<p>I authorise <b>${esc(t(get("online.who")))}</b> to access and manage my online accounts and digital files, as far as the law and each platform’s rules allow${get("online.what") ? `, and I would like ${({"Close them":"my accounts to be closed","Keep them up as a memorial":"my accounts to be kept as a memorial","Let them decide":"them to decide what is best"})[get("online.what")]}` : ""}.</p>`;
+  w += H("Signed") + `<p>Signed by ${nm(me, "your name", "people")} as their will, in front of us, both present at the same time, who then signed as witnesses in front of them and each other.</p>
+  <div class="sig"><div class="full">Your signature &nbsp;·&nbsp; date</div><div>Witness 1 signature, name, address</div><div>Witness 2 signature, name, address</div></div>`;
+  const fun = SUM.funeral(), med = SUM.medical(), leg = SUM.legacy();
+  return `<section class="home">
+  <h1>What your will could look like</h1>
+  <p class="small" style="font-size:16px">Built from what you’ve written so far. Tap any <span style="color:var(--acc);font-style:italic;border-bottom:1.5px dashed var(--acc)">highlighted gap</span> to fill it in.</p>
+  <article class="will">${w}</article>
+  ${fun.length || med.length || leg.length ? `<div class="aside"><h3>Kept alongside your will, not inside it</h3><p class="small" style="margin:0">${[fun.length ? "your funeral wishes (guidance for your family)" : "", med.length ? "your medical wishes (these need their own documents: a living will and a health care power of attorney)" : "", leg.length ? "your letters and notes (just for them)" : ""].filter(Boolean).join("; ")}.</p></div>` : ""}
+  <div class="stack-btns" style="margin-top:20px">
+    <button class="btn" data-a="go" data-v="official">Make it official</button>
+    <button class="btn ghost" data-a="home">Back to my wishes</button>
+  </div>
+  <p class="small">This is a preview to show you the shape of a will. It isn’t a legal document and can’t be signed as one. Your real will is written in the right form for where you live, and the wording will differ.</p>
   </section>`;
 }
 
@@ -413,6 +476,7 @@ function vReview(){
   ${STEPS.map((s,i) => { const o = SUM[s.id](); return `<div class="card"><h3>${esc(s.nav)}<button class="link" data-a="step" data-i="${i}">${o.length ? "Edit" : "Add"}</button></h3>${pills(o.length ? s.st : null)}${o.length ? o.map(x => `<p>${esc(x)}</p>`).join("") : '<p class="empty">Not added yet.</p>'}</div>` }).join("")}
   <div class="stack-btns" style="margin-top:20px">
     <button class="btn" data-a="go" data-v="share">Share with one person</button>
+    <button class="btn ghost" data-a="go" data-v="will">See what your will could look like</button>
     <button class="btn ghost" data-a="go" data-v="official">Make it official</button>
     <button class="btn ghost" data-a="copyall" id="copyAll">Copy as text</button>
   </div>
@@ -480,6 +544,7 @@ function vOfficial(){
     <div><span>2</span><p style="margin:5px 0 0">You read it in plain words and change anything you like.</p></div>
     <div><span>3</span><p style="margin:5px 0 0">You sign it with official witnesses. We guide you through signing day, step by step.</p></div>
   </div>
+  <button class="link" data-a="go" data-v="will" style="padding:0;margin-top:4px">See a preview of your will ›</button>
   ${IN_APP ? "" : `<div class="card"><div class="price">${PRICE}</div><p>One time, founding price. Includes your will and guided signing.</p><p class="small">Medical documents come later, as their own step.</p></div>`}
   <form onsubmit="return false" style="margin-top:18px">
   <label class="f"><span>Your email</span><input id="off-email" type="email" data-o="email" value="${esc(o.email)}" placeholder="you@example.com" autocomplete="email"></label>
@@ -495,9 +560,9 @@ function vOfficial(){
 
 function render(){
   if(!S.started && S.view !== "welcome") S.view = "welcome";
-  $("exitBtn").hidden = S.view !== "step";
+  $("exitBtn").hidden = S.view === "home" || S.view === "welcome";
   fillPeople();
-  app.innerHTML = ({welcome:vWelcome, step:vStep, home:vHome, review:vReview, share:vShare, official:vOfficial}[S.view] || vHome)();
+  app.innerHTML = ({welcome:vWelcome, step:vStep, home:vHome, review:vReview, share:vShare, official:vOfficial, will:vWill}[S.view] || vHome)();
 }
 function go(view, extra){ Object.assign(S, {view}, extra||{}); S.wipe = 0; save(1); render(); scrollTo(0,0) }
 
