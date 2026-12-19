@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Peacewise</title>
+<style>@font-face{font-family:Inter;font-weight:300;font-display:block;src:url(fonts/inter-300.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:400;font-display:block;src:url(fonts/inter-400.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:500;font-display:block;src:url(fonts/inter-500.woff2) format("woff2")}@font-face{font-family:Inter;font-weight:600;font-display:block;src:url(fonts/inter-600.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F0E8,#2B201B);--card:light-dark(#FFFCF7,#3A2C25);--ink:light-dark(#3B2A22,#F6F0E8);--mute:light-dark(#6B5A50,#D6C8BC);--line:light-dark(#E4D8CA,#54423A);--acc:light-dark(#A0461F,#E8956A);--rose:light-dark(#B5532A,#D9733F);--btn:light-dark(#A0461F,#E08A5E);--btn-ink:light-dark(#F6F0E8,#2B201B);--b:light-dark(#F5E2D6,#5A3626);--bi:light-dark(#7E3415,#F7D6C2);--s:light-dark(#EFE3CC,#4E4130);--si:light-dark(#6A4E1E,#EEDCB6);--n:light-dark(#EDE5DA,#463830);--ni:light-dark(#54453C,#E0D4C9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:500;letter-spacing:-.015em;line-height:1.12;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top div{max-width:560px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 16px}
+.mark{font:400 20px Inter,sans-serif;letter-spacing:.08em;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
+.mark svg{width:24px;height:28px;color:var(--rose)}
+#saved{font-size:13px;color:var(--mute);opacity:0;transition:opacity .4s}
+#saved.on{opacity:1}
+.link{background:none;border:0;color:var(--acc);font-weight:600;min-height:44px;padding:0 6px;cursor:pointer}
+main{max-width:560px;margin:auto;padding:24px 16px 120px}
+</style>
+<header class="top"><div>
+<button class="mark" data-a="home" aria-label="Peacewise home"><svg viewBox="0 0 100 118" aria-hidden="true"><g><path d="M5.5 4.5 L34.5 3.0 L65.5 42.0 L85.0 32.0 L95.5 46.0 L85.5 41.5 L80.5 57.0 L53.8 82.5 L60.5 115.0 L41.5 103.5 L32.0 70.5 L34.5 56.2 Z" fill="currentColor"/></g></svg>peacewise</button>
+<span id="saved" aria-live="polite">Saved</span>
+<button class="link" id="exitBtn" data-a="home" hidden>Save &amp; exit</button>
+</div></header>
+
+<style>
+.hero{display:grid;gap:20px;padding-top:8px}
+.hero svg{width:100%;height:auto;border-radius:24px;display:block}
+.hero h1{font-size:clamp(34px,9vw,46px);letter-spacing:-.025em}
+.hero p{font-size:18px;color:var(--mute);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.small{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:16px;border:0;background:var(--btn);color:var(--btn-ink);font-weight:500;font-size:17px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.q-label{font-size:14px;color:var(--mute);font-weight:600;margin-bottom:10px}
+.q h1{font-size:clamp(28px,7.5vw,38px);letter-spacing:-.015em}
+.q .help{font-size:17px;color:var(--mute);margin:12px 0 14px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.pill{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--n);color:var(--ni)}
+.pill.b{background:var(--b);color:var(--bi)}
+.pill.s{background:var(--s);color:var(--si)}
+details.what{margin:6px 0 22px}
+details.what summary{color:var(--acc);font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}
+details.what summary::before{content:"?";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:13px;margin-inline-end:8px}
+details.what p{margin:0;padding:14px 16px;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+.f{display:grid;gap:8px;margin:0 0 22px;border:0;padding:0}
+.f>span,.f legend{font-weight:600;padding:0;margin-bottom:8px}
+input,textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea{min-height:110px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.75}
+.opts{display:grid;gap:8px}
+.opt{text-align:start;min-height:52px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:flex;align-items:center;gap:12px}
+.opt::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+.opt[aria-pressed=true]{border-color:var(--acc)}
+.opt[aria-pressed=true]::before{border:6px solid var(--acc)}
+.row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.row .cells{flex:1;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.row .cells .full{grid-column:1/-1}
+.x{flex:none;width:44px;height:50px;border-radius:14px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:20px;color:var(--mute)}
+.add{justify-self:start;background:none;border:1px dashed var(--line);border-radius:14px;min-height:48px;padding:0 16px;color:var(--acc);font-weight:600;cursor:pointer}
+.navbar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
+.navbar div{max-width:560px;margin:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.navbar .btn{flex:1}
+.navbar .btn.ghost{flex:0 0 auto}
+</style>
+
+<style>
+.home h1{font-size:clamp(30px,8vw,40px);margin-bottom:8px}
+.list{display:grid;gap:8px;margin:22px 0}
+.item{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px;background:var(--card);border:1px solid var(--line);border-radius:16px;cursor:pointer;text-align:start;width:100%}
+.item b{font-weight:600;flex:1}
+.item i{font-style:normal;font-size:13px;color:var(--mute)}
+.item i.ok{color:var(--bi);background:var(--b);padding:3px 10px;border-radius:999px;font-weight:600}
+.stack-btns{display:grid;gap:10px;margin:8px 0 24px}
+.banner{padding:16px 18px;border-radius:18px;background:var(--s);color:var(--si);margin:18px 0 22px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.card h3{font-size:20px;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.card h3 button{margin-inline-start:auto}
+.card p{margin:0 0 6px}
+.card .empty{color:var(--mute)}
+.legend{display:grid;gap:8px;margin:0 0 20px}
+.legend div{display:flex;align-items:center;gap:10px}
+.legend .bar{height:10px;border-radius:5px;background:var(--rose);min-width:6px}
+.note{white-space:pre-wrap;font-size:17px;line-height:1.6}
+.steps3{display:grid;gap:14px;margin:20px 0}
+.steps3 div{display:flex;gap:14px}
+.steps3 span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--b);color:var(--bi);display:grid;place-items:center;font-weight:600}
+.price{font:500 40px Inter,sans-serif;letter-spacing:-.02em}
+.danger{color:light-dark(#a33,#ff9c8a)}
+</style>
+
+<main id="app" aria-live="polite"><p class="small">Loading your wishes…</p></main>
+
+<datalist id="ppl"></datalist>
+
+<script>
+{
+const KEY = "peacewise.v1";
+const PRICE = "$99";
+const IN_APP = !!window.Capacitor?.isNativePlatform?.(); // iOS app: no prices or purchase buttons; the will is bought on the website only // founding pre-order price being tested (brief range $79–$149)
+
+const ST = {
+  bind:  ["Becomes binding in your will", "b"],
+  pet:   ["Binding only in your will — otherwise guidance", "g"],
+  guide: ["Guidance only", "g"],
+  online:["Needs your will + platform rules", "g"],
+  sep:   ["Needs a living will (separate document)", "s"],
+  poa:   ["Needs a health care power of attorney", "s"],
+  letter:["Not legal — just for them", "g"],
+};
+
+const STEPS = [
+  {id:"for", nav:"Who it’s for", q:"Who is this for?",
+   h:"Just you, or you and a partner. You can change this any time.",
+   w:"If you pick “me and my partner”, we keep one shared list for now. When you make it official, each of you gets your own will, because the law treats each person separately.",
+   f:[{t:"choice", p:"for.mode", o:["Just me","Me and my partner"]}]},
+  {id:"people", nav:"Your people", q:"Who are your people?",
+   h:"Just names for now. We’ll use them in later questions so you never type them twice.",
+   w:"Add the people you might want to look after things, receive something, or simply know your wishes. Family by blood, by marriage or by choice all count the same here.",
+   f:[{t:"text", p:"people.me", l:"Your name", ph:"First and last name"},
+      {t:"text", p:"people.partner", l:"Your partner, if you have one", ph:"Their name"},
+      {t:"list", p:"people.kids", l:"Your kids", add:"Add a child", f:[{k:"name",ph:"Name"},{k:"age",ph:"Age"}]},
+      {t:"list", p:"people.trusted", l:"People you trust", add:"Add someone", f:[{k:"name",ph:"Name"},{k:"rel",ph:"Who they are to you"}]}]},
+  {id:"kids", nav:"Kids", q:"Who would raise your kids?",
+   h:"If you couldn’t be there, who would you want? A first choice and a backup. No kids? Skip this one.",
+   w:"For parents, this is the most important thing a will does. Without one, a court decides, often without knowing what you would have wanted.",
+   st:["bind"],
+   f:[{t:"text", p:"kids.guardian", l:"First choice", ph:"Name", ppl:1},
+      {t:"text", p:"kids.backup", l:"Backup", ph:"Name", ppl:1},
+      {t:"choice", p:"kids.money", l:"Should money for them be set aside, with someone managing it until they’re older?",
+       o:["Yes, someone manages it for them","No, they get it straight away","Not sure yet"]},
+      {t:"text", p:"kids.manager", l:"Who manages it?", ph:"Name", ppl:1, show:()=>get("kids.money")==="Yes, someone manages it for them"},
+      {t:"text", p:"kids.age", l:"Until what age?", ph:"e.g. 25", show:()=>get("kids.money")==="Yes, someone manages it for them"}]},
+  {id:"charge", nav:"Person in charge", q:"Who should be in charge?",
+   h:"Someone organised and fair, who’d wrap things up: pay the last bills and hand things out the way you asked.",
+   w:"It’s a job, not a reward. Pick someone calm under pressure who lives somewhere practical. They can also be someone who receives things from you.",
+   st:["bind"],
+   f:[{t:"text", p:"charge.first", l:"First choice", ph:"Name", ppl:1},
+      {t:"text", p:"charge.backup", l:"Backup", ph:"Name", ppl:1}]},
+  {id:"gets", nav:"Who gets what", q:"Who gets what?",
+   h:"Your money and things, split the way you want. Shares can be percentages or just “equal”.",
+   w:"If you don’t say, the law decides based on family ties. That often leaves out partners you’re not married to, stepchildren, friends and chosen family.",
+   st:["bind"],
+   f:[{t:"list", p:"gets.rows", l:"People and shares", add:"Add a person", f:[{k:"who",ph:"Name",ppl:1},{k:"share",ph:"Share, e.g. 50% or equal"}]},
+      {t:"text", p:"gets.rest", l:"Everything else goes to", ph:"Name, or “the people above, equally”", ppl:1},
+      {t:"choice", p:"gets.gone", l:"If someone on your list dies before you, their share…",
+       o:["Goes to their children","Is split among the others on my list","Not sure yet"]},
+      {t:"text", p:"gets.gifts", l:"Any gift to a cause or charity?", ph:"e.g. 5% to the local animal shelter"}]},
+  {id:"items", nav:"Special things", q:"Any special things?",
+   h:"The ring, the tools, the photo album. The things that carry a story.",
+   w:"Things you name here go to the person you choose. Anything you don’t name goes with “everything else”.",
+   st:["bind"],
+   f:[{t:"list", p:"items", l:"Things and who gets them", add:"Add a thing", f:[{k:"item",ph:"The thing"},{k:"who",ph:"Who gets it",ppl:1},{k:"why",ph:"Why (optional, just for them)",full:1}]}]},
+  {id:"pets", nav:"Pets", q:"Who would take your pets?",
+   h:"Someone who knows them, and a backup.",
+   w:"Pets are treated as property by law, so your choice only counts if it’s in your will. Until then, it’s guidance your family can follow.",
+   st:["pet"],
+   f:[{t:"list", p:"pets.list", l:"Your pets", add:"Add a pet", f:[{k:"name",ph:"Pet’s name"},{k:"carer",ph:"Who takes them",ppl:1},{k:"backup",ph:"Backup",ppl:1}]},
+      {t:"choice", p:"pets.money", l:"Leave money for their care?", o:["Yes","No","Not sure yet"]},
+      {t:"text", p:"pets.amount", l:"About how much?", ph:"e.g. $2,000", show:()=>get("pets.money")==="Yes"}]},
+  {id:"funeral", nav:"Body & funeral", q:"Your body, and the goodbye",
+   h:"Write as much or as little as you like.",
+   w:"These wishes are guidance for your family, not a legal order. Most families are grateful to have them.",
+   st:["guide"],
+   f:[{t:"choice", p:"funeral.body", l:"What should happen to your body?", o:["Burial","Cremation","Donate my body to science","No preference"]},
+      {t:"text", p:"funeral.ashes", l:"Ashes or resting place", ph:"e.g. scattered at the beach in Byron"},
+      {t:"area", p:"funeral.service", l:"The service, or no service", ph:"Small, outdoors, people laughing…"},
+      {t:"text", p:"funeral.music", l:"Music", ph:"A song or two"},
+      {t:"area", p:"funeral.dont", l:"What you don’t want", ph:"No black clothes, no long speeches…"}]},
+  {id:"medical", nav:"Medical", q:"If you were very ill and couldn’t speak for yourself",
+   h:"Two things: the care you’d want, and who speaks for you.",
+   w:"These only count in separate signed documents: a living will, and a health care power of attorney. Writing them here helps you get ready and helps the people close to you understand.",
+   st:["sep","poa"],
+   f:[{t:"choice", p:"medical.machines", l:"If you won’t recover…", o:["Don’t keep me on machines","Do everything possible","Let my person decide","Not sure yet"]},
+      {t:"text", p:"medical.speaker", l:"Who speaks for you", ph:"Name", ppl:1},
+      {t:"text", p:"medical.backup", l:"Backup", ph:"Name", ppl:1},
+      {t:"area", p:"medical.notes", l:"Anything else they should know", ph:"Faith, comfort, who should be there…"}]},
+  {id:"online", nav:"Online accounts", q:"Your online life",
+   h:"Email, photos, social accounts, subscriptions.",
+   w:"Many platforms have their own tools, like a legacy contact. Your will and those settings work together. Never write passwords here.",
+   st:["online"],
+   f:[{t:"text", p:"online.who", l:"Who can handle your accounts", ph:"Name", ppl:1},
+      {t:"choice", p:"online.what", l:"What should happen to them?", o:["Close them","Keep them up as a memorial","Let them decide"]},
+      {t:"area", p:"online.notes", l:"Notes (no passwords)", ph:"Keep the photo library. Cancel the gym."}]},
+  {id:"legacy", nav:"Legacy", q:"What do you want people to know?",
+   h:"Practical things, letters, your story. This part is just for them.",
+   w:"Nothing here is legal. It’s often the part people treasure most.",
+   st:["letter"],
+   f:[{t:"area", p:"legacy.know", l:"Things to know", ph:"Where the papers are, who to call first…"},
+      {t:"list", p:"legacy.letters", l:"Letters", add:"Write a letter", f:[{k:"to",ph:"To",ppl:1},{k:"note",ph:"What you want to say",area:1,full:1}]},
+      {t:"area", p:"legacy.story", l:"Your story", ph:"Where you came from, what mattered…"}]},
+];
+
+const ENTRY = {
+  kids:["Who would raise your kids?","kids"],
+  pets:["Who would take your pets?","pets"],
+  partner:["Your partner has no automatic rights.","people"],
+  family:["Want your chosen family protected?","gets"],
+  single:["Who gets your things — and who shouldn’t?","gets"],
+  legacy:["What do you want people to know?","legacy"],
+};
+
+let S;
+const hot = window.claude?.hot;
+const fresh = () => ({view:"welcome", step:0, started:0, d:{}, share:{}, official:{}});
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t = v => String(v ?? "").trim();
+const $ = id => document.getElementById(id);
+const app = $("app");
+
+const Pref = window.Capacitor?.Plugins?.Preferences;
+async function load(){
+  try{
+    const r = Pref ? (await Pref.get({key:KEY})).value : localStorage.getItem(KEY);
+    return r ? JSON.parse(r) : null;
+  }catch(e){ return null }
+}
+let saveT, flashT;
+function save(quiet){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { const v = JSON.stringify(S); try{ Pref ? Pref.set({key:KEY, value:v}) : localStorage.setItem(KEY, v) }catch(e){} }, 150);
+  if(quiet) return;
+  const s = $("saved"); s.classList.add("on"); clearTimeout(flashT); flashT = setTimeout(() => s.classList.remove("on"), 1200);
+}
+function get(p){ return p.split(".").reduce((o,k) => o == null ? undefined : o[k], S.d) }
+function set(p, v){
+  const ks = p.split("."); let o = S.d;
+  ks.slice(0,-1).forEach((k,i) => { if(o[k] == null) o[k] = /^\d+$/.test(ks[i+1]) ? [] : {}; o = o[k] });
+  o[ks.at(-1)] = v;
+}
+const idOf = p => "f-" + p.replace(/\./g, "-");
+
+function names(){
+  const n = [get("people.partner")];
+  (get("people.kids")||[]).forEach(k => n.push(k.name));
+  (get("people.trusted")||[]).forEach(k => n.push(k.name));
+  return [...new Set(n.map(t).filter(Boolean))];
+}
+function fillPeople(){ $("ppl").innerHTML = names().map(n => `<option value="${esc(n)}">`).join("") }
+
+const pills = st => st ? `<div class="pills">${st.map(k => `<span class="pill ${ST[k][1]}">${ST[k][0]}</span>`).join("")}</div>` : "";
+
+function field(f){
+  if(f.show && !f.show()) return "";
+  const v = get(f.p);
+  if(f.t === "text") return `<label class="f"><span>${f.l}</span><input id="${idOf(f.p)}" data-p="${f.p}" value="${esc(v)}" placeholder="${esc(f.ph)}" ${f.ppl?'list="ppl"':""} autocomplete="off"></label>`;
+  if(f.t === "area") return `<label class="f"><span>${f.l}</span><textarea id="${idOf(f.p)}" data-p="${f.p}" placeholder="${esc(f.ph)}">${esc(v)}</textarea></label>`;
+  if(f.t === "choice") return `<fieldset class="f">${f.l?`<legend>${f.l}</legend>`:""}<div class="opts">${f.o.map(o => `<button type="button" class="opt" aria-pressed="${v===o}" data-a="choice" data-p="${f.p}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></fieldset>`;
+  if(f.t === "list"){
+    const rows = v || [];
+    return `<fieldset class="f"><legend>${f.l}</legend>${rows.map((r,i) => `<div class="row"><div class="cells">${f.f.map(c => {
+      const p = `${f.p}.${i}.${c.k}`;
+      return c.area
+        ? `<textarea class="full" id="${idOf(p)}" data-p="${p}" placeholder="${esc(c.ph)}" aria-label="${esc(c.ph)}">${esc(r[c.k])}</textarea>`
+        : `<input class="${c.full?"full":""}" id="${idOf(p)}" data-p="${p}" value="${esc(r[c.k])}" placeholder="${esc(c.ph)}" aria-label="${esc(c.ph)}" ${c.ppl?'list="ppl"':""} autocomplete="off">`;
+    }).join("")}</div><button type="button" class="x" data-a="del" data-p="${f.p}" data-i="${i}" aria-label="Remove">×</button></div>`).join("")}
+    <button type="button" class="add" data-a="add" data-p="${f.p}">+ ${f.add}</button></fieldset>`;
+  }
+  return "";
+}
+
+/* ---------- plain-words summaries ---------- */
+const filled = rows => (rows||[]).filter(r => Object.values(r).some(x => t(x)));
+const SUM = {
+  for: () => { const m = get("for.mode"); if(!m) return []; return [m === "Just me" ? "This list is just for you." : `This list is for you and ${t(get("people.partner")) || "your partner"}.`] },
+  people: () => {
+    const o = [], me = t(get("people.me")), pa = t(get("people.partner"));
+    if(me) o.push(`You: ${me}.`);
+    if(pa) o.push(`Your partner: ${pa}.`);
+    const k = filled(get("people.kids")); if(k.length) o.push(`Your kids: ${k.map(x => t(x.name) + (t(x.age) ? ` (${t(x.age)})` : "")).join(", ")}.`);
+    const tr = filled(get("people.trusted")); if(tr.length) o.push(`People you trust: ${tr.map(x => t(x.name) + (t(x.rel) ? ` (${t(x.rel)})` : "")).join(", ")}.`);
+    return o;
+  },
+  kids: () => {
+    const o = [], g = t(get("kids.guardian")), b = t(get("kids.backup")), m = get("kids.money");
+    if(g) o.push(`If you can’t raise your kids, ${g} will.`);
+    if(b) o.push(`If ${g || "your first choice"} can’t, ${b} will.`);
+    if(m === "Yes, someone manages it for them") o.push(`Money for them is looked after by ${t(get("kids.manager")) || "someone you trust"}${t(get("kids.age")) ? ` until they’re ${t(get("kids.age"))}` : ""}.`);
+    else if(m === "No, they get it straight away") o.push("They receive their money directly.");
+    return o;
+  },
+  charge: () => {
+    const o = [], f = t(get("charge.first")), b = t(get("charge.backup"));
+    if(f) o.push(`${f} is in charge of wrapping things up.`);
+    if(b) o.push(`If they can’t, ${b} steps in.`);
+    return o;
+  },
+  gets: () => {
+    const o = [], r = filled(get("gets.rows")), rest = t(get("gets.rest")), g = get("gets.gone"), gi = t(get("gets.gifts"));
+    if(r.length) o.push(`Your money and things go to ${r.map(x => t(x.who) + (t(x.share) ? ` (${t(x.share)})` : "")).join(", ")}.`);
+    if(rest) o.push(`Anything else goes to ${rest}.`);
+    if(g === "Goes to their children") o.push("If someone on your list dies before you, their share goes to their children.");
+    if(g === "Is split among the others on my list") o.push("If someone on your list dies before you, their share is split among the others.");
+    if(gi) o.push(`A gift to a cause: ${gi}.`);
+    return o;
+  },
+  items: () => filled(get("items")).map(x => `${t(x.item) || "Something"} goes to ${t(x.who) || "someone not chosen yet"}.${t(x.why) ? ` “${t(x.why)}”` : ""}`),
+  pets: () => {
+    const o = filled(get("pets.list")).map(x => `${t(x.name) || "Your pet"} goes to ${t(x.carer) || "someone not chosen yet"}${t(x.backup) ? ` (backup: ${t(x.backup)})` : ""}.`);
+    if(get("pets.money") === "Yes") o.push(`Money for their care${t(get("pets.amount")) ? `: ${t(get("pets.amount"))}` : ""}.`);
+    return o;
+  },
+  funeral: () => {
+    const o = [], b = get("funeral.body");
+    if(b && b !== "No preference") o.push(`${b}.`);
+    [["ashes","Resting place"],["service","The service"],["music","Music"],["dont","You don’t want"]].forEach(([k,l]) => { const v = t(get("funeral."+k)); if(v) o.push(`${l}: ${v}`) });
+    return o;
+  },
+  medical: () => {
+    const o = [], m = get("medical.machines"), s = t(get("medical.speaker")), b = t(get("medical.backup")), n = t(get("medical.notes"));
+    if(m && m !== "Not sure yet") o.push(`If you won’t recover: ${m.toLowerCase()}.`);
+    if(s) o.push(`${s} speaks for you${b ? `, with ${b} as backup` : ""}.`);
+    if(n) o.push(n);
+    return o;
+  },
+  online: () => {
+    const o = [], w = t(get("online.who")), a = get("online.what"), n = t(get("online.notes"));
+    if(w) o.push(`${w} handles your online accounts.`);
+    if(a) o.push(`${a}.`);
+    if(n) o.push(n);
+    return o;
+  },
+  legacy: () => {
+    const o = [], k = t(get("legacy.know")), l = filled(get("legacy.letters")), s = t(get("legacy.story"));
+    if(k) o.push(`Things to know: ${k}`);
+    if(l.length) o.push(`${l.length === 1 ? "A letter" : l.length + " letters"} for ${l.map(x => t(x.to) || "someone").join(", ")}.`);
+    if(s) o.push("You’ve written your story.");
+    return o;
+  },
+};
+const done = id => SUM[id]().length > 0;
+
+/* ---------- views ---------- */
+function vWelcome(){
+  const e = ENTRY[location.hash.slice(1)];
+  return `<section class="hero">
+  <svg viewBox="0 0 400 220" role="img" aria-label="A paper dove folded from a letter, in flight">
+    <rect width="400" height="220" fill="var(--b)"/>
+    <g transform="translate(129 22) scale(1.5)"><g><path d="M34.5 3.0 L65.5 42.0 L85.0 32.0 L95.5 46.0 L85.5 41.5 L80.5 57.0 L53.8 82.5 L60.5 115.0 L41.5 103.5 L32.0 70.5 L34.5 56.2 L5.5 4.5 L34.5 3.0 L34.5 56.2 L80.5 57.0 L57.0 70.5 L34.5 56.2" fill="none" stroke="var(--rose)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></g>
+  </svg>
+  <p class="small" style="margin:0 0 -8px;letter-spacing:.12em;font-weight:500;color:var(--acc)">peacewise · wishes &amp; wills</p>
+  <h1>${e ? esc(e[0]) : "Write down what you want."}</h1>
+  <p>Not a will yet — your wishes, in one place. Private, calm, and yours to change any time.</p>
+  <button class="btn wide" data-a="start" data-id="${e ? e[1] : "for"}">Begin</button>
+  <div><p class="small" style="margin:0 0 10px">Or start with what’s on your mind:</p>
+  <div class="chips">${[["kids","Kids"],["pets","Pets"],["gets","Who gets what"],["charge","Person in charge"],["funeral","Funeral wishes"],["legacy","Letters"]].map(([id,l]) => `<button class="chip" data-a="start" data-id="${id}">${l}</button>`).join("")}</div></div>
+  <p class="small">Everything stays on this phone. This isn’t legal advice, and nothing here is a will until it’s signed the right way.</p>
+  </section>`;
+}
+
+function vStep(){
+  const s = STEPS[S.step];
+  return `<section class="q">
+  <div class="q-label">${esc(s.nav)}</div>
+  <h1>${esc(s.q)}</h1>
+  <p class="help">${esc(s.h)}</p>
+  ${pills(s.st)}
+  <details class="what"><summary>What’s this?</summary><p>${esc(s.w)}</p></details>
+  <form onsubmit="return false">${s.f.map(field).join("")}</form>
+  </section>
+  <nav class="navbar"><div>
+    <button class="btn ghost" data-a="back">Back</button>
+    <button class="btn" data-a="next">${S.step === STEPS.length-1 ? "See it in plain words" : (done(s.id) ? "Next" : "Skip for now")}</button>
+  </div></nav>`;
+}
+
+function vHome(){
+  const me = t(get("people.me")).split(" ")[0];
+  const next = STEPS.findIndex(s => !done(s.id));
+  return `<section class="home">
+  <h1>${me ? `Your wishes, ${esc(me)}` : "Your wishes"}</h1>
+  <p class="small" style="font-size:16px">Come back any time. Everything saves as you go.</p>
+  <div class="list">${STEPS.map((s,i) => `<button class="item" data-a="step" data-i="${i}"><b>${esc(s.nav)}</b>${done(s.id) ? '<i class="ok">Added</i>' : "<i>Not yet</i>"}</button>`).join("")}</div>
+  <div class="stack-btns">
+    ${next >= 0 ? `<button class="btn" data-a="step" data-i="${next}">Pick up where you left off</button>` : ""}
+    <button class="btn ghost" data-a="go" data-v="review">Read it in plain words</button>
+    <button class="btn ghost" data-a="go" data-v="share">Share with one person</button>
+    <button class="btn ghost" data-a="go" data-v="official">Make it official</button>
+  </div>
+  ${S.wipe ? `<div class="card"><p><b>Delete everything?</b> All your wishes on this device will be gone for good.</p><div class="chips" style="margin-top:12px"><button class="btn" data-a="wipeyes">Delete everything</button><button class="btn ghost" data-a="wipeno">Keep my wishes</button></div></div>`
+    : `<button class="link danger" data-a="wipe">Delete everything</button>`}
+  <p class="small" style="margin-top:28px;letter-spacing:.12em">peacewise · wishes &amp; wills</p>
+  </section>`;
+}
+
+function counts(){
+  const c = {bind:0, g:0, s:0};
+  STEPS.forEach(s => { if(!done(s.id) || !s.st) return; s.st.forEach(k => { const cls = ST[k][1]; if(k === "bind") c.bind++; else if(cls === "s") c.s++; else c.g++ }) });
+  return c;
+}
+
+function vReview(){
+  const c = counts(), max = Math.max(1, c.bind, c.g, c.s);
+  const rows = [["Become binding in your will", c.bind], ["Guidance for your family", c.g], ["Need a separate document", c.s]];
+  return `<section class="home">
+  <h1>Your wishes, in plain words</h1>
+  <div class="banner">Some of these are legally binding only if they’re in a signed will or a medical document. We show you which is which.</div>
+  <div class="legend">${rows.map(([l,n]) => `<div><span style="flex:0 0 52%">${l}</span><span class="bar" style="width:${n/max*40}%"></span><b>${n}</b></div>`).join("")}</div>
+  ${STEPS.map((s,i) => { const o = SUM[s.id](); return `<div class="card"><h3>${esc(s.nav)}<button class="link" data-a="step" data-i="${i}">${o.length ? "Edit" : "Add"}</button></h3>${pills(o.length ? s.st : null)}${o.length ? o.map(x => `<p>${esc(x)}</p>`).join("") : '<p class="empty">Not added yet.</p>'}</div>` }).join("")}
+  <div class="stack-btns" style="margin-top:20px">
+    <button class="btn" data-a="go" data-v="share">Share with one person</button>
+    <button class="btn ghost" data-a="go" data-v="official">Make it official</button>
+    <button class="btn ghost" data-a="copyall" id="copyAll">Copy as text</button>
+  </div>
+  <p class="small">This is your own record, not legal advice. It becomes a will only once it’s written up and signed with witnesses.</p>
+  </section>`;
+}
+
+function noteText(){
+  const sh = S.share, me = t(get("people.me")) || "Me";
+  const read = sh.level === "Let them read my wishes";
+  return `Hi ${t(sh.name) || "there"},\n\nI’ve written down my wishes: what I’d want if something ever happened to me. You’re the one person I’ve chosen to know about them.\n\n${read ? "You can read them in Peacewise whenever you like." : "You don’t need to do anything now. If you ever need them, they’re kept safely in Peacewise."}${t(sh.msg) ? `\n\n${t(sh.msg)}` : ""}\n\n${me}`;
+}
+
+function vShare(){
+  const sh = S.share;
+  if(sh.made) return `<section class="home">
+  <h1>Your note to ${esc(t(sh.name) || "them")}</h1>
+  <p class="small" style="font-size:16px">${sh.level === "Let them read my wishes" ? "They’ll be able to read your wishes." : "They’ll know your wishes exist, but won’t see the details unless you choose."}</p>
+  <div class="card" style="margin-top:18px"><p class="note" id="noteOut">${esc(noteText())}</p></div>
+  <div class="stack-btns">
+    <button class="btn" data-a="copynote" id="copyNote">Copy note</button>
+    <button class="btn ghost" data-a="unshare">Change or stop sharing</button>
+    <button class="btn ghost" data-a="home">Done</button>
+  </div>
+  <p class="small">Nothing is sent from the app yet. Copy the note and send it yourself. Soon it will carry a private link that expires and that you can take back any time.</p>
+  </section>`;
+  const f = [{t:"text", p:"_s.name", l:"Who’s your one person?", ph:"Name", ppl:1}];
+  return `<section class="q">
+  <div class="q-label">Sharing</div>
+  <h1>Share with one person</h1>
+  <p class="help">Someone who should know your wishes exist, and where to find them. Free, private, and you can change it any time.</p>
+  <form onsubmit="return false">
+  <label class="f"><span>Who’s your one person?</span><input id="share-name" data-s="name" value="${esc(sh.name)}" placeholder="Name" list="ppl" autocomplete="off"></label>
+  <fieldset class="f"><legend>What can they see?</legend><div class="opts">${["Just that my wishes exist","Let them read my wishes"].map(o => `<button type="button" class="opt" aria-pressed="${(sh.level||"Just that my wishes exist")===o}" data-a="slevel" data-v="${o}">${o}</button>`).join("")}</div></fieldset>
+  <label class="f"><span>A few words from you (optional)</span><textarea id="share-msg" data-s="msg" placeholder="Thank you for being my person.">${esc(sh.msg)}</textarea></label>
+  </form>
+  <button class="btn wide" data-a="makenote">Create the note</button>
+  </section>`;
+}
+
+function vOfficial(){
+  const o = S.official;
+  if(o.choice) return `<section class="home">
+  <h1>${o.choice === "preorder" ? "You’ve reserved your will." : "You’re on the list."}</h1>
+  <p style="font-size:18px;color:var(--mute)">We’ll write to ${esc(o.email)} when your will is ready to make. Nothing changes until then. Keep adding wishes whenever you like.</p>
+  <div class="stack-btns"><button class="btn" data-a="home">Back to my wishes</button><button class="btn ghost" data-a="unofficial">Change my answer</button></div>
+  <p class="small">Beta: your answer is saved on this phone only. Nothing was sent or charged.</p>
+  </section>`;
+  return `<section class="home">
+  <h1>Make it official</h1>
+  <p style="font-size:18px;color:var(--mute);margin:10px 0 0">When you’re ready, we turn your wishes into a will. No new questions — it’s built from what you’ve already written.</p>
+  <div class="steps3">
+    <div><span>1</span><p style="margin:5px 0 0">We write your will from your wishes, in the right form for where you live.</p></div>
+    <div><span>2</span><p style="margin:5px 0 0">You read it in plain words and change anything you like.</p></div>
+    <div><span>3</span><p style="margin:5px 0 0">You sign it with official witnesses. We guide you through signing day, step by step.</p></div>
+  </div>
+  ${IN_APP ? "" : `<div class="card"><div class="price">${PRICE}</div><p>One time, founding price. Includes your will and guided signing.</p><p class="small">Medical documents come later, as their own step.</p></div>`}
+  <form onsubmit="return false" style="margin-top:18px">
+  <label class="f"><span>Your email</span><input id="off-email" type="email" data-o="email" value="${esc(o.email)}" placeholder="you@example.com" autocomplete="email"></label>
+  <p class="small danger" id="offErr" hidden>Add your email so we can reach you.</p>
+  </form>
+  <div class="stack-btns">
+    ${IN_APP ? `<button class="btn" data-a="preorder" data-v="waitlist">Email me when it’s ready</button>` : `<button class="btn" data-a="preorder" data-v="preorder">Reserve for ${PRICE} — pay when it’s ready</button>
+    <button class="btn ghost" data-a="preorder" data-v="waitlist">Just keep me posted</button>`}
+  </div>
+  <p class="small">Not legal advice. Wills need to be signed the way your state requires — usually on paper, with witnesses.</p>
+  </section>`;
+}
+
+function render(){
+  if(!S.started && S.view !== "welcome") S.view = "welcome";
+  $("exitBtn").hidden = S.view !== "step";
+  fillPeople();
+  app.innerHTML = ({welcome:vWelcome, step:vStep, home:vHome, review:vReview, share:vShare, official:vOfficial}[S.view] || vHome)();
+}
+function go(view, extra){ Object.assign(S, {view}, extra||{}); S.wipe = 0; save(1); render(); scrollTo(0,0) }
+
+async function copy(text, btn){
+  const old = btn.textContent;
+  try{ await navigator.clipboard.writeText(text); btn.textContent = "Copied" }
+  catch(e){ btn.textContent = "Couldn’t copy — select the text instead" }
+  setTimeout(() => btn.textContent = old, 1800);
+}
+function allText(){
+  return STEPS.map(s => { const o = SUM[s.id](); return o.length ? `${s.nav}\n${o.map(x => "· " + x).join("\n")}` : "" }).filter(Boolean).join("\n\n");
+}
+
+app.addEventListener("input", e => {
+  const el = e.target;
+  if(el.dataset.p){ set(el.dataset.p, el.value); save() }
+  else if(el.dataset.s){ S.share[el.dataset.s] = el.value; save() }
+  else if(el.dataset.o){ S.official[el.dataset.o] = el.value; save() }
+});
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  const a = b.dataset.a, d = b.dataset;
+  if(a === "home") return go(S.started ? "home" : "welcome");
+  if(a === "start"){ S.started = 1; return go("step", {step: Math.max(0, STEPS.findIndex(s => s.id === d.id))}) }
+  if(a === "step") return go("step", {step: +d.i});
+  if(a === "go") return go(d.v);
+  if(a === "next") return S.step < STEPS.length-1 ? go("step", {step: S.step+1}) : go("review");
+  if(a === "back") return S.step > 0 ? go("step", {step: S.step-1}) : go("home");
+  if(a === "choice"){ set(d.p, get(d.p) === d.v ? "" : d.v); save(); return render() }
+  if(a === "add"){ const l = get(d.p) || []; l.push({}); set(d.p, l); save(); render(); const ins = app.querySelectorAll(`[data-p^="${d.p}.${l.length-1}."]`); ins[0]?.focus(); return }
+  if(a === "del"){ const l = get(d.p) || []; l.splice(+d.i, 1); set(d.p, l); save(); return render() }
+  if(a === "slevel"){ S.share.level = d.v; save(); return render() }
+  if(a === "makenote"){ if(!t(S.share.name)){ $("share-name").focus(); return } S.share.level ||= "Just that my wishes exist"; S.share.made = 1; return go("share") }
+  if(a === "unshare"){ S.share = {name:S.share.name, level:S.share.level, msg:S.share.msg}; return go("share") }
+  if(a === "copynote") return copy(noteText(), b);
+  if(a === "copyall") return copy(allText() || "No wishes yet.", b);
+  if(a === "preorder"){
+    if(!/^\S+@\S+\.\S+$/.test(t(S.official.email))){ $("offErr").hidden = false; $("off-email").focus(); return }
+    S.official.choice = d.v; S.official.at = new Date().toLocaleString(); return go("official");
+  }
+  if(a === "unofficial"){ S.official.choice = ""; return go("official") }
+  if(a === "wipe"){ S.wipe = 1; return render() }
+  if(a === "wipeno"){ S.wipe = 0; return render() }
+  if(a === "wipeyes"){ S = fresh(); try{ Pref ? Pref.remove({key:KEY}) : localStorage.removeItem(KEY) }catch(err){} return go("welcome") }
+});
+
+addEventListener("hashchange", () => { if(S.view === "welcome") render() });
+
+async function start(data){
+  S = data?.state || await load() || fresh();
+  S.d ||= {}; S.share ||= {}; S.official ||= {};
+  if(S.started && S.view === "welcome") S.view = "home";
+  hot?.snapshot(() => ({state:S}));
+  render();
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

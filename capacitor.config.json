@@ -1,0 +1,18 @@
+{
+  "appId": "com.peacewise.app",
+  "appName": "Peacewise",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F6F0E8",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#F6F0E8",
+      "showSpinner": false
+    }
+  }
+}
