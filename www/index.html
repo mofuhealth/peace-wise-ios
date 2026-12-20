@@ -40,6 +40,19 @@ main{max-width:560px;margin:auto;padding:24px 16px 120px}
 .sig .full{grid-column:1/-1}
 .aside{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px;margin-top:16px}
 .aside h3{margin:0 0 6px;font-size:16px}
+.ready{background:var(--b);border-radius:22px;padding:22px 20px;margin:8px 0 24px}
+.ready h2{font-size:22px;margin:0 0 8px}
+.ready p{margin:0 0 16px;color:var(--bi)}
+.ready .small{margin:12px 0 0;color:var(--bi);opacity:.85;text-align:center}
+.inc{display:grid;gap:8px;margin:18px 0}
+.inc button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;min-height:56px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.inc button::before{content:"";flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line)}
+.inc button[aria-pressed=true]{border-color:var(--acc)}
+.inc button[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--card)}
+.inc button b{flex:1;font-weight:600}
+.inc button i{font-style:normal;font-size:13px;color:var(--mute)}
+.inc .off{opacity:.55;cursor:default}
+.code{letter-spacing:.3em;font-size:24px;text-align:center}
 </style>
 <header class="top"><div>
 <button class="mark" data-a="home" aria-label="Viewisely home"><svg viewBox="0 0 100 118" aria-hidden="true"><g><path d="M5.5 4.5 L34.5 3.0 L65.5 42.0 L85.0 32.0 L95.5 46.0 L85.5 41.5 L80.5 57.0 L53.8 82.5 L60.5 115.0 L41.5 103.5 L32.0 70.5 L34.5 56.2 Z" fill="currentColor"/></g></svg>viewisely</button>
@@ -123,6 +136,8 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.75}
 {
 const KEY = "peacewise.v1";
 const PRICE = "$99";
+/* Viewisely server (Supabase). Filled in once the project exists; empty means sending is switched off. */
+const CFG = { url: "", key: "" };
 const IN_APP = !!window.Capacitor?.isNativePlatform?.();
 if (IN_APP) ["gesturestart","gesturechange"].forEach(e => document.addEventListener(e, ev => ev.preventDefault(), {passive:false})); // iOS app: no prices or purchase buttons; the will is bought on the website only // founding pre-order price being tested (brief range $79–$149)
 
@@ -400,12 +415,13 @@ function vHome(){
   <h1>${me ? `Your wishes, ${esc(me)}` : "Your wishes"}</h1>
   <p class="small" style="font-size:16px">Come back any time. Everything saves as you go.</p>
   <div class="list">${STEPS.map((s,i) => `<button class="item" data-a="step" data-i="${i}"><b>${esc(s.nav)}</b>${s.id === "kids" && get("kids.has")==="No kids" ? '<i class="ok">No kids</i>' : done(s.id) ? '<i class="ok">Added</i>' : "<i>Not yet</i>"}</button>`).join("")}</div>
+  ${readyCard()}
   <div class="stack-btns">
     ${next >= 0 ? `<button class="btn" data-a="step" data-i="${next}">Pick up where you left off</button>` : ""}
     <button class="btn ghost" data-a="go" data-v="will">See what your will could look like</button>
     <button class="btn ghost" data-a="go" data-v="review">Read it in plain words</button>
     <button class="btn ghost" data-a="go" data-v="share">Share with one person</button>
-    <button class="btn ghost" data-a="go" data-v="official">Make it official</button>
+    <button class="btn ghost" data-a="go" data-v="official">How making it official works</button>
   </div>
   ${S.wipe ? `<div class="card"><p><b>Delete everything?</b> All your wishes on this device will be gone for good.</p><div class="chips" style="margin-top:12px"><button class="btn" data-a="wipeyes">Delete everything</button><button class="btn ghost" data-a="wipeno">Keep my wishes</button></div></div>`
     : `<button class="link danger" data-a="wipe">Delete everything</button>`}
@@ -417,7 +433,7 @@ const SI = id => STEPS.findIndex(s => s.id === id);
 const blank = (txt, id) => `<button class="blank" data-a="step" data-i="${SI(id)}">${esc(txt)}</button>`;
 const nm = (v, txt, id) => t(v) ? `<b>${esc(t(v))}</b>` : blank(txt, id);
 const andList = a => a.length < 2 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
-function vWill(){
+function willDoc(){
   const me = t(get("people.me")), kids = (get("people.kids")||[]).filter(k => t(k.name));
   const partner = t(get("people.partner"));
   const rows = (get("gets.rows")||[]).filter(r => t(r.who));
@@ -448,18 +464,98 @@ function vWill(){
   if(t(get("online.who"))) w += H("Online accounts") + `<p>I authorise <b>${esc(t(get("online.who")))}</b> to access and manage my online accounts and digital files, as far as the law and each platform’s rules allow${get("online.what") ? `, and I would like ${({"Close them":"my accounts to be closed","Keep them up as a memorial":"my accounts to be kept as a memorial","Let them decide":"them to decide what is best"})[get("online.what")]}` : ""}.</p>`;
   w += H("Signed") + `<p>Signed by ${nm(me, "your name", "people")} as their will, in front of us, both present at the same time, who then signed as witnesses in front of them and each other.</p>
   <div class="sig"><div class="full">Your signature &nbsp;·&nbsp; date</div><div>Witness 1 signature, name, address</div><div>Witness 2 signature, name, address</div></div>`;
+  return w;
+}
+function vWill(){
+  const w = willDoc();
   const fun = SUM.funeral(), med = SUM.medical(), leg = SUM.legacy();
   return `<section class="home">
   <h1>What your will could look like</h1>
   <p class="small" style="font-size:16px">Built from what you’ve written so far. Tap any <span style="color:var(--acc);font-style:italic;border-bottom:1.5px dashed var(--acc)">highlighted gap</span> to fill it in.</p>
   <article class="will">${w}</article>
   ${fun.length || med.length || leg.length ? `<div class="aside"><h3>Kept alongside your will, not inside it</h3><p class="small" style="margin:0">${[fun.length ? "your funeral wishes (guidance for your family)" : "", med.length ? "your medical wishes (these need their own documents: a living will and a health care power of attorney)" : "", leg.length ? "your letters and notes (just for them)" : ""].filter(Boolean).join("; ")}.</p></div>` : ""}
-  <div class="stack-btns" style="margin-top:20px">
-    <button class="btn" data-a="go" data-v="official">Make it official</button>
+  ${readyCard()}<div class="stack-btns">
     <button class="btn ghost" data-a="home">Back to my wishes</button>
   </div>
   <p class="small">This is a preview to show you the shape of a will. It isn’t a legal document and can’t be signed as one. Your real will is written in the right form for where you live, and the wording will differ.</p>
   </section>`;
+}
+
+function readyCard(){
+  const ls = S.send?.last;
+  return `<div class="ready"><h2>${ls ? "Your wishes are with Viewisely" : "Ready to make it official?"}</h2>
+  <p>${ls ? `Sent on ${esc(ls.when)} to ${esc(ls.email)}. If you change anything, send again so the latest version is there.` : "You’ve already put your wishes into words. When you’re ready, you can send them securely to Viewisely to explore making them official."}</p>
+  <button class="btn wide" data-a="send">${ls ? "Send my latest wishes" : "Send my wishes to Viewisely"}</button>
+  <p class="small">You’ll review and approve everything before sending. Nothing is shared automatically.</p></div>`;
+}
+function vSend(){
+  const sd = S.send ||= {};
+  sd.stage ||= "review"; sd.inc ||= {};
+  const err = sd.err ? `<p class="small danger" style="font-size:15px">${esc(sd.err)}</p>` : "";
+  if(sd.stage === "review"){
+    const list = STEPS.map(s => { const has = done(s.id), on = has && sd.inc[s.id] !== false;
+      return has ? `<button type="button" aria-pressed="${on}" data-a="inc" data-v="${s.id}"><b>${esc(s.nav)}</b><i>${on ? (s.id === "medical" ? "Included · health info" : "Included") : "Left out"}</i></button>`
+                 : `<button type="button" class="off" disabled><b>${esc(s.nav)}</b><i>Nothing written yet</i></button>` }).join("");
+    const count = STEPS.filter(s => done(s.id) && sd.inc[s.id] !== false).length;
+    return `<section class="home">
+    <h1>Send my wishes</h1>
+    <p class="small" style="font-size:16px">Choose what to send. Tap a section to leave it out. Only the ticked sections go to Viewisely, and you can delete them there any time.</p>
+    <div class="inc">${list}</div>
+    <div class="stack-btns"><button class="btn" data-a="sendnext" ${count ? "" : "disabled"}>${count ? `Continue with ${count} ${count === 1 ? "section" : "sections"}` : "Nothing to send yet"}</button>
+    <button class="btn ghost" data-a="go" data-v="review">Read them first</button></div>
+    <p class="small">Your wishes also stay here on your phone.</p></section>`;
+  }
+  if(sd.stage === "email") return `<section class="home">
+    <h1>Your email</h1>
+    <p class="small" style="font-size:16px">We’ll email you a 6-digit code to check it’s you. Use the same email to see your wishes on the Viewisely website.</p>
+    <form onsubmit="return false" style="margin-top:18px"><label class="f"><span>Email</span><input id="send-email" type="email" inputmode="email" autocomplete="email" data-sd="email" value="${esc(sd.email || S.official?.email || "")}" placeholder="you@example.com"></label></form>
+    ${CFG.url ? "" : `<p class="small danger" style="font-size:15px">Sending isn’t switched on in this test version yet.</p>`}
+    ${err}
+    <div class="stack-btns"><button class="btn" data-a="sendcode" ${CFG.url ? "" : "disabled"}>Email me a code</button><button class="btn ghost" data-a="sendback">Back</button></div></section>`;
+  if(sd.stage === "code") return `<section class="home">
+    <h1>Check your email</h1>
+    <p class="small" style="font-size:16px">We sent a code to <b>${esc(sd.email)}</b>. Type it here to send your wishes.</p>
+    <form onsubmit="return false" style="margin-top:18px"><label class="f"><span>Code</span><input id="send-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label></form>
+    ${err}
+    <div class="stack-btns"><button class="btn" data-a="sendgo">Send my wishes</button><button class="btn ghost" data-a="sendcode">Send a new code</button><button class="link" data-a="sendback">Use a different email</button></div></section>`;
+  return `<section class="home">
+    <h1>Sent safely</h1>
+    <p style="font-size:18px;color:var(--mute)">Your wishes are with Viewisely. To see them, go to <b>viewisely.com/my-wishes</b> on any device and sign in with <b>${esc(S.send.last?.email || "")}</b>.</p>
+    <p class="small">They’re still here on your phone too. You can delete what you sent from the website at any time.</p>
+    <div class="stack-btns"><button class="btn" data-a="home">Back to my wishes</button></div></section>`;
+}
+async function api(path, body, token){
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
+  try{
+    const r = await fetch(CFG.url + path, { method: "POST", signal: ctl.signal,
+      headers: { apikey: CFG.key, "Content-Type": "application/json", Authorization: "Bearer " + (token || CFG.key), Prefer: "return=minimal" },
+      body: JSON.stringify(body) });
+    const txt = await r.text(); let j = {}; try{ j = txt ? JSON.parse(txt) : {} }catch(e){}
+    return { ok: r.ok, status: r.status, j };
+  }catch(e){ return { ok: false, status: 0, j: {} } }
+  finally{ clearTimeout(tm) }
+}
+const netMsg = r => r.status === 0 ? "No connection. Check your internet and try again." : r.status === 429 ? "Please wait a minute before trying again." : "";
+async function sendCode(btn){
+  const sd = S.send, email = t(sd.email || $("send-email")?.value);
+  if(!/^\S+@\S+\.\S+$/.test(email)){ sd.err = "Add your email address."; return render() }
+  sd.email = email; btn.disabled = true;
+  const r = await api("/auth/v1/otp", { email, create_user: true });
+  if(!r.ok){ sd.err = netMsg(r) || "We couldn’t send the code. Check your email address."; btn.disabled = false; return render() }
+  sd.err = ""; sd.stage = "code"; save(1); render(); $("send-code")?.focus();
+}
+async function sendGo(btn){
+  const sd = S.send, token = t($("send-code")?.value).replace(/\s/g, "");
+  if(!/^\d{6,10}$/.test(token)){ sd.err = "Type the code from the email."; return render() }
+  btn.disabled = true; btn.textContent = "Sending…";
+  const v = await api("/auth/v1/verify", { type: "email", email: sd.email, token });
+  if(!v.ok || !v.j.access_token){ sd.err = netMsg(v) || "That code didn’t work. Check it, or send a new one."; return render() }
+  const ids = STEPS.filter(s => done(s.id) && sd.inc[s.id] !== false).map(s => s.id), data = {};
+  ids.forEach(id => { if(S.d[id] !== undefined) data[id] = S.d[id] });
+  const r = await api("/rest/v1/wishes", { data, sections: ids, source: IN_APP ? "ios" : "web" }, v.j.access_token);
+  if(!r.ok){ sd.err = netMsg(r) || "Your wishes couldn’t be sent. Nothing was saved. Please try again."; return render() }
+  sd.last = { when: new Date().toLocaleDateString(undefined, {day:"numeric", month:"long", year:"numeric"}), email: sd.email, sections: ids.length };
+  sd.err = ""; sd.stage = "done"; save(1); render(); scrollTo(0,0);
 }
 
 function counts(){
@@ -476,8 +572,9 @@ function vReview(){
   <div class="banner">Some of these are legally binding only if they’re in a signed will or a medical document. We show you which is which.</div>
   <div class="legend">${rows.map(([l,n]) => `<div><span style="flex:0 0 52%">${l}</span><span class="bar" style="width:${n/max*40}%"></span><b>${n}</b></div>`).join("")}</div>
   ${STEPS.map((s,i) => { const o = SUM[s.id](); return `<div class="card"><h3>${esc(s.nav)}<button class="link" data-a="step" data-i="${i}">${o.length ? "Edit" : "Add"}</button></h3>${pills(o.length && !(s.id === "kids" && get("kids.has")==="No kids") ? s.st : null)}${o.length ? o.map(x => `<p>${esc(x)}</p>`).join("") : '<p class="empty">Not added yet.</p>'}</div>` }).join("")}
-  <div class="stack-btns" style="margin-top:20px">
-    <button class="btn" data-a="go" data-v="share">Share with one person</button>
+  <div style="margin-top:20px">${readyCard()}</div>
+  <div class="stack-btns">
+    <button class="btn ghost" data-a="go" data-v="share">Share with one person</button>
     <button class="btn ghost" data-a="go" data-v="will">See what your will could look like</button>
     <button class="btn ghost" data-a="go" data-v="official">Make it official</button>
     <button class="btn ghost" data-a="copyall" id="copyAll">Copy as text</button>
@@ -548,6 +645,7 @@ function vOfficial(){
   </div>
   <button class="link" data-a="go" data-v="will" style="padding:0;margin-top:4px">See a preview of your will ›</button>
   ${IN_APP ? "" : `<div class="card"><div class="price">${PRICE}</div><p>One time, founding price. Includes your will and guided signing.</p><p class="small">Medical documents come later, as their own step.</p></div>`}
+  ${IN_APP ? readyCard() : `
   <form onsubmit="return false" style="margin-top:18px">
   <label class="f"><span>Your email</span><input id="off-email" type="email" data-o="email" value="${esc(o.email)}" placeholder="you@example.com" autocomplete="email"></label>
   <p class="small danger" id="offErr" hidden>Add your email so we can reach you.</p>
@@ -556,6 +654,7 @@ function vOfficial(){
     ${IN_APP ? `<button class="btn" data-a="preorder" data-v="waitlist">Email me when it’s ready</button>` : `<button class="btn" data-a="preorder" data-v="preorder">Reserve for ${PRICE} — pay when it’s ready</button>
     <button class="btn ghost" data-a="preorder" data-v="waitlist">Just keep me posted</button>`}
   </div>
+  `}
   <p class="small">Not legal advice. Wills need to be signed the way your state requires — usually on paper, with witnesses.</p>
   </section>`;
 }
@@ -564,7 +663,7 @@ function render(){
   if(!S.started && S.view !== "welcome") S.view = "welcome";
   $("exitBtn").hidden = S.view === "home" || S.view === "welcome";
   fillPeople();
-  app.innerHTML = ({welcome:vWelcome, step:vStep, home:vHome, review:vReview, share:vShare, official:vOfficial, will:vWill}[S.view] || vHome)();
+  app.innerHTML = ({welcome:vWelcome, step:vStep, home:vHome, review:vReview, share:vShare, official:vOfficial, will:vWill, send:vSend}[S.view] || vHome)();
 }
 function go(view, extra){ Object.assign(S, {view}, extra||{}); S.wipe = 0; save(1); render(); scrollTo(0,0) }
 
@@ -583,6 +682,7 @@ app.addEventListener("input", e => {
   if(el.dataset.p){ set(el.dataset.p, el.value); save() }
   else if(el.dataset.s){ S.share[el.dataset.s] = el.value; save() }
   else if(el.dataset.o){ S.official[el.dataset.o] = el.value; save() }
+  else if(el.dataset.sd){ S.send[el.dataset.sd] = el.value; save(1) }
 });
 
 document.addEventListener("click", e => {
@@ -592,6 +692,12 @@ document.addEventListener("click", e => {
   if(a === "start"){ S.started = 1; return go("step", {step: Math.max(0, STEPS.findIndex(s => s.id === d.id))}) }
   if(a === "step") return go("step", {step: +d.i});
   if(a === "go") return go(d.v);
+  if(a === "send"){ S.send ||= {}; S.send.stage = "review"; S.send.err = ""; return go("send") }
+  if(a === "inc"){ S.send.inc[d.v] = S.send.inc[d.v] === false ? true : false; save(1); return render() }
+  if(a === "sendnext"){ S.send.stage = "email"; S.send.err = ""; return go("send") }
+  if(a === "sendback"){ S.send.stage = S.send.stage === "code" ? "email" : "review"; S.send.err = ""; return go("send") }
+  if(a === "sendcode") return sendCode(b);
+  if(a === "sendgo") return sendGo(b);
   if(a === "next") return S.step < STEPS.length-1 ? go("step", {step: S.step+1}) : go("review");
   if(a === "back") return S.step > 0 ? go("step", {step: S.step-1}) : go("home");
   if(a === "choice"){ set(d.p, get(d.p) === d.v ? "" : d.v); save(); return render() }
