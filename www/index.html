@@ -137,7 +137,7 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.75}
 const KEY = "peacewise.v1";
 const PRICE = "$99";
 /* Viewisely server (Supabase). Filled in once the project exists; empty means sending is switched off. */
-const CFG = { url: "", key: "" };
+const CFG = { url: "https://kkwzeczijnpogscjdlch.supabase.co", key: "sb_publishable_3BEJvvr0ZJWKacs2jttoww_ngmbPU2w" };
 const IN_APP = !!window.Capacitor?.isNativePlatform?.();
 if (IN_APP) ["gesturestart","gesturechange"].forEach(e => document.addEventListener(e, ev => ev.preventDefault(), {passive:false})); // iOS app: no prices or purchase buttons; the will is bought on the website only // founding pre-order price being tested (brief range $79–$149)
 
@@ -528,7 +528,7 @@ async function api(path, body, token){
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
   try{
     const r = await fetch(CFG.url + path, { method: "POST", signal: ctl.signal,
-      headers: { apikey: CFG.key, "Content-Type": "application/json", Authorization: "Bearer " + (token || CFG.key), Prefer: "return=minimal" },
+      headers: Object.assign({ apikey: CFG.key, "Content-Type": "application/json", Prefer: "return=minimal" }, token ? { Authorization: "Bearer " + token } : {}),
       body: JSON.stringify(body) });
     const txt = await r.text(); let j = {}; try{ j = txt ? JSON.parse(txt) : {} }catch(e){}
     return { ok: r.ok, status: r.status, j };
